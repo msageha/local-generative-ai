@@ -2,35 +2,47 @@
 
 ## commit 時の検査
 
-`mise install` が [prek](https://github.com/j178/prek) で git の hook を設定し、commit のたびに `.pre-commit-config.yaml` の検査を走らせます。
+`mise install` が [prek](https://github.com/j178/prek) で git の hook を設定し、commit のたびに `.pre-commit-config.yaml` の検査を走らせます。main を checkout したままの commit は hook が止めるので、作業はブランチで行います。
 
-| 対象                       | 検査                                                                                    |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| すべてのファイル           | 行末の空白・末尾の改行・改行コードの混在・conflict marker・新しく追加する大きなファイル |
-| JSON・YAML・TOML・Markdown | 構文 (Markdown を除く) と、dprint による整形                                            |
-| シェルスクリプト           | shellcheck                                                                              |
-| GitHub Actions の workflow | actionlint・zizmor                                                                      |
-| compose ファイル           | `docker compose config` (GPU と Apple Silicon の構成もそれぞれ重ねて検査する)           |
-| Ollama の版                | `apps/text/compose.yaml` のイメージと `mise.toml` のホスト用の版が一致するか            |
-| 綴り                       | typos                                                                                   |
-| README のタスク一覧        | `mise.toml` を変えたときに `mise run docs` で再生成する                                 |
-| staged の差分              | gitleaks による secret の検出                                                           |
-| commit message             | commitlint による [Conventional Commits](https://www.conventionalcommits.org/) の検査   |
+| 対象                       | 検査                                                                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| すべてのファイル           | 行末の空白・末尾の改行・改行コードの混在・conflict marker・新しく追加する大きなファイル・macOS / Windows で checkout できない名前・symlink・shebang              |
+| JSON・YAML・TOML・Markdown | 構文 (Markdown を除く。`mise.lock` を含む) と、dprint による整形 (`.config/dprint.json`)                                                                         |
+| シェルスクリプト           | shellcheck                                                                                                                                                       |
+| GitHub Actions の workflow | [jactionlint](https://jactionlint.jdx.dev/) (`.github/jactionlint.yaml`。warning も失敗にし、`run:` も shellcheck で検査する)・[zizmor](https://docs.zizmor.sh/) |
+| compose ファイル           | `docker compose config` (GPU と Apple Silicon の構成もそれぞれ重ねて検査する)                                                                                    |
+| Ollama の版                | `apps/text/compose.yaml` のイメージと `mise.toml` のホスト用の版が一致するか                                                                                     |
+| 綴り                       | typos (`typos.toml`。米国英語に揃える)                                                                                                                           |
+| README のタスク一覧        | `mise.toml` か `README.md` を変えたときに `mise run docs` で再生成する                                                                                           |
+| staged の差分              | gitleaks による secret の検出                                                                                                                                    |
+| commit message             | commitlint (`.config/commitlint.config.mjs`) による [Conventional Commits](https://www.conventionalcommits.org/) の検査                                          |
 
 compose ファイルの検査には、`compose.apple.yaml` (`apps/text/`・`apps/image/`) の `!reset` タグに対応した Docker Compose が要ります。
 
-全ファイルを検査するには `mise exec -- prek run --all-files` を実行します。commit message の検査は含まれません。整形とタスク一覧の再生成は、ファイルを書き換えることがあります。
+全ファイルを検査するには `mise run pre-commit` を実行します。commit message の検査と、main への commit を止める hook は含まれません。整形とタスク一覧の再生成は、ファイルを書き換えることがあります。
+
+jactionlint と zizmor は、commit を GitHub API に依存させないよう hook では offline で動き、impostor commit などの online の検査は CI だけで行います。手元で CI と同じ範囲を検査するには、`gh` で認証した状態で次を実行します。
+
+```sh
+ZIZMOR_GITHUB_TOKEN="$(gh auth token)" mise exec -- zizmor --persona auditor --strict-collection .
+GITHUB_TOKEN="$(gh auth token)" mise exec -- jactionlint --strict-exit --online=strict
+```
+
+`.github/jactionlint.yaml` は、workflow が使ってよい action (`forbidden-uses`)・secret (`config-secrets`)・ruleset の required checks (`required-checks`) を列挙しており、食い違う workflow を失敗にします。action・secret・required checks を変えたら、ここも揃えます。
 
 ## CI と GitHub Actions
 
-| workflow             | 動く契機                 | 内容                                                                                                                          |
-| -------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yaml`            | pull request             | `prek` job が全ファイルに上の検査 (commit message の検査を除く) をかけ、`gitleaks` job が commit の履歴全体から secret を探す |
-| `claude.yaml`        | issue・PR での `@claude` | OWNER か MEMBER のメンションに Claude Code が応答する                                                                         |
-| `claude-sweep.yaml`  | 毎週月曜                 | 前回成功した回以降の差分を Claude Code がレビューし、指摘を issue に起票する。初回と、差分が無い回はレビューしない            |
-| `ollama-models.yaml` | 毎日 0 時 (Asia/Tokyo)   | モデルの digest を計算する (「[依存関係の更新](#依存関係の更新)」)                                                            |
+gitleaks・PR タイトルの検査・Claude の週次レビューは、[dope-corp/.github](https://github.com/dope-corp/.github) の reusable workflow を commit SHA で固定して呼びます。新しい版は Renovate の更新 PR で取り込みます。
 
-Claude Code の workflow には、リポジトリの secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token` で発行) が要ります。`@claude` への応答には、[Claude GitHub App](https://github.com/apps/claude) のインストールも要ります。
+| workflow             | 動く契機                 | 内容                                                                                                                                                                                                                            |
+| -------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yaml`            | pull request             | `prek` job が全ファイルに上の検査 (commit message の検査を除く) と online の検査をかけ、`gitleaks / gitleaks` job が commit の履歴全体から secret を探す                                                                        |
+| `pr-title.yaml`      | pull request             | `pr-title / pr-title` job が、PR タイトルと squash merge で付く ` (#<番号>)` を足したタイトルを commitlint で検査する。squash merge の commit title は PR タイトルになるので、直すときは merge の画面ではなく PR タイトルを直す |
+| `claude.yaml`        | issue・PR での `@claude` | OWNER か MEMBER のメンションに Claude Code が応答する。PR の head を checkout して動き sandbox ではないので、外部の人の PR ではコードを確かめてから呼ぶ                                                                         |
+| `claude-sweep.yaml`  | 毎週月曜                 | 前回成功した回以降の差分を Claude Code がレビューし、指摘を `claude-sweep` label の issue に起票する。初回と、差分が無い回はレビューしない                                                                                      |
+| `ollama-models.yaml` | 毎日 0 時 (Asia/Tokyo)   | モデルの digest を計算する (「[依存関係の更新](#依存関係の更新)」)                                                                                                                                                              |
+
+Claude Code の workflow には、リポジトリの secret `CLAUDE_CODE_OAUTH_TOKEN` が要ります。`claude setup-token` で発行した token を `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo msageha/local-generative-ai` で設定します。token は発行から 1 年で失効するので、その前に発行し直します。`@claude` への応答には、[Claude GitHub App](https://github.com/apps/claude) のインストールも要ります。
 
 ## 依存関係の更新
 
@@ -44,20 +56,22 @@ Claude Code の workflow には、リポジトリの secret `CLAUDE_CODE_OAUTH_T
 | `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION`                                      | GitHub の release の tag |
 | workflow の `uses:`                                                                          | commit SHA               |
 | `.pre-commit-config.yaml` の hook                                                            | tag                      |
-| `.dprint.json` の plugin                                                                     | version と sha256        |
+| `.config/dprint.json` の plugin                                                              | version と sha256        |
 | `apps/text/models.txt` のモデル                                                              | manifest の digest       |
 
 ### merge の扱い
 
+Renovate の設定は `.github/renovate.json` で、[dope-corp/.github の preset](https://github.com/dope-corp/.github/blob/main/renovate-preset.json) を tag で固定して参照し、このリポジトリ固有の設定を後に足しています。
+
 | 更新の種類                                        | PR                   | merge                   |
 | ------------------------------------------------- | -------------------- | ----------------------- |
-| major 以外 (minor・patch・pin・digest・pinDigest) | 1 つの PR にまとめる | GitHub の auto-merge    |
-| `mise.lock` の再生成 (lock file maintenance)      | 別の PR              | GitHub の auto-merge    |
+| major 以外 (minor・patch・pin・digest・pinDigest) | 1 つの PR にまとめる | CI が通れば自動         |
+| `mise.lock` の再生成 (lock file maintenance)      | 別の PR              | CI が通れば自動         |
 | major                                             | 個別の PR            | 手で確認して merge する |
 
-auto-merge は、main の ruleset が必須にしている CI の `prek` と `gitleaks` が通るまで待ちます。
+自動の merge は、Renovate 自身が全 status check の成功を確かめてから次の実行で行います (GitHub の auto-merge は使わない)。
 
-Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。公開日時を取得できない次のものは、待たずに取り込みます。
+Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。[dope-corp/.github](https://github.com/dope-corp/.github) の preset と reusable workflow は同じ管理者が保守しているので待ちません。公開日時を取得できない次のものも、待たずに取り込みます。
 
 - ghcr.io のイメージ
 - tag が付け替えられた action の digest
@@ -91,3 +105,20 @@ Ollama は次の 2 か所で固定しており、同じ版にそろえます。�
 ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1 か所で固定し、NVIDIA の構成のイメージ (`apps/shared/comfyui/Dockerfile`) と Apple Silicon の構成のホストへの導入 (`apps/shared/comfyui/serve.sh`) の両方がこの値を使います。ComfyUI の Python の依存 (PyTorch を含む) は固定しておらず、イメージを build したときと、ホストに入れたときの最新の版が入ります。
 
 `apps/image/models.txt`・`apps/video/models.txt` の commit と sha256 は Renovate では更新されません。モデルを更新するときは、「[画像・動画のモデルを追加する](models.md#画像動画のモデルを追加する)」の手順で行を書き換えます。
+
+## GitHub リポジトリ設定
+
+リポジトリには次を設定しています。ファイルからは読めないので、変えるときはこの節も直します。
+
+| 設定           | 内容                                                                                                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| merge 方式     | squash のみ。commit title は PR タイトル。merge 後にブランチを削除する                                                                                                                                                               |
+| ruleset (main) | PR 必須・squash のみ・force push と削除の禁止・linear history。required checks は `prek`・`gitleaks / gitleaks`・`pr-title / pr-title`                                                                                               |
+| secret         | secret scanning・push protection を有効にし、脆弱性は private vulnerability reporting で受け付ける (`.github/SECURITY.md`)                                                                                                           |
+| Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・dope-corp/.github の 3 つの reusable workflow (`dope-corp/.github/.github/workflows/reusable-<name>.yaml@*`) だけ。action は SHA pin が必須 |
+
+CI の job の `name` は required checks の名前になります (reusable workflow を呼ぶ job は `<呼び出し側の job の name> / <本体の job の name>`)。job の名前を変えたら、ruleset と `.github/jactionlint.yaml` の `required-checks` も揃えます。`required-checks` には、jactionlint が中を確かめられない reusable workflow の check は書きません。
+
+## dope-corp/template との同期
+
+ツール・hook・CI の共通部分は [dope-corp/template](https://github.com/dope-corp/template) に揃えています。`gh` で認証した状態で `mise run template-diff` を実行すると、template の main のファイルと手元の差分を表示します。差分にはこのリポジトリ固有の変更も混ざるので、取り込むものを選んで反映します。
