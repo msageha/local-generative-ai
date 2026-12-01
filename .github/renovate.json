@@ -114,7 +114,7 @@
   "customDatasources": {
     "ollama-digests": {
       "description": "ollama-models.yaml が ollama-digests ブランチに置く、source ごとの manifest の sha256。Ollama 形式のレジストリは manifest の digest を返さず、Renovate では計算できないため",
-      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/msageha/local-ai-chat/ollama-digests/digests.json",
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/msageha/local-generative-ai/ollama-digests/digests.json",
       "transformTemplates": [
         "{\"releases\": [{\"version\": \"pinned\", \"digest\": $lookup($, \"{{{packageName}}}\")}]}"
       ]

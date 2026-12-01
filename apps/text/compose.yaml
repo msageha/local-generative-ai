@@ -1,6 +1,6 @@
 x-ollama-url: &ollama-url http://ollama:11434
 
-name: local-ai-chat-text
+name: local-generative-ai-text
 
 services:
   # `mise run text:code` から使う
@@ -75,5 +75,5 @@ services:
 # `mise run up` が無ければ作る (project が作ると、その project の down が使用中の network を消そうとする)
 networks:
   shared:
-    name: local-ai-chat
+    name: local-generative-ai
     external: true
