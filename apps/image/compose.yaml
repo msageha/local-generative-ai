@@ -1,5 +1,5 @@
 # 画像を生成する ComfyUI。この compose.yaml だけでは NVIDIA GPU で動かし、Apple Silicon では compose.apple.yaml を重ねる
-name: local-ai-chat-image
+name: local-generative-ai-image
 
 services:
   comfyui:
@@ -24,5 +24,5 @@ services:
 # apps/text/compose.yaml と同じ、どの project にも属さない network
 networks:
   shared:
-    name: local-ai-chat
+    name: local-generative-ai
     external: true

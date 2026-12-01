@@ -1,4 +1,4 @@
-# local-ai-chat
+# local-generative-ai
 
 手元のマシンで生成 AI のモデルを動かす環境です。LLM はブラウザのチャット画面 ([Open WebUI](https://github.com/open-webui/open-webui)) と端末で動く AI コーディングアシスタント ([aider](https://aider.chat/)) から、画像と動画の生成は [ComfyUI](https://github.com/Comfy-Org/ComfyUI) から使います。Claude Code や Codex が安全フィルターで断るタスク (セキュリティ研究・exploit の分析・センシティブな創作など) に使うため、拒否を減らした LLM を中心に収録しています。
 
@@ -23,7 +23,7 @@ flowchart LR
     videoui["comfyui (動画の生成)"]
     videoinit["comfyui-init (モデルの取得)"]
   end
-  webui -- "共有 network local-ai-chat" --> imageui
+  webui -- "共有 network local-generative-ai" --> imageui
 ```
 
 操作は [mise](https://mise.jdx.dev/) のタスク (`mise run <task>`) で行います。どのアプリにもあるタスクは `mise run up image gpu` のようにアプリを引数に取り、1 つのアプリだけのタスクは `mise run text:code` のように `<app>:` で始まる名前です。

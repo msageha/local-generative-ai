@@ -1,6 +1,6 @@
 # 動画を生成する ComfyUI。NVIDIA GPU で動かす。Apple Silicon では ComfyUI をホスト (`mise run serve video`) で動かし、
 # ここからはモデルを取得する comfyui-init だけを起動する (`mise run up video apple`)
-name: local-ai-chat-video
+name: local-generative-ai-video
 
 services:
   comfyui:
