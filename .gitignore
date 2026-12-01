@@ -57,6 +57,7 @@
 !/.gitattributes
 !/.editorconfig
 !/README.md
+!/LICENSE
 !/docs/
 !/docs/*.md
 !/mise.toml

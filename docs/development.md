@@ -118,7 +118,3 @@ ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1
 | Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・dope-corp/.github の 3 つの reusable workflow (`dope-corp/.github/.github/workflows/reusable-<name>.yaml@*`) だけ。action は SHA pin が必須 |
 
 CI の job の `name` は required checks の名前になります (reusable workflow を呼ぶ job は `<呼び出し側の job の name> / <本体の job の name>`)。job の名前を変えたら、ruleset と `.github/jactionlint.yaml` の `required-checks` も揃えます。`required-checks` には、jactionlint が中を確かめられない reusable workflow の check は書きません。
-
-## dope-corp/template との同期
-
-ツール・hook・CI の共通部分は [dope-corp/template](https://github.com/dope-corp/template) に揃えています。`gh` で認証した状態で `mise run template-diff` を実行すると、template の main のファイルと手元の差分を表示します。差分にはこのリポジトリ固有の変更も混ざるので、取り込むものを選んで反映します。

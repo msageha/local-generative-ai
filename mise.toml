@@ -11,7 +11,7 @@ jq = "1.8.2"
 shellcheck = "0.11.0"
 zizmor = "1.32.0"
 typos = "1.52.2"
-# template-diff task と claude-sweep の reusable workflow が使う
+# claude-sweep の reusable workflow が使う
 gh = "2.104.0"
 # Apple Silicon の構成 (apps/text/compose.apple.yaml) でホストに動かす Ollama。MLX は Apple Silicon の macOS でしか動かないので、そこにだけ入れる。
 # apps/text/compose.yaml の ollama/ollama イメージと同じバージョンにする
@@ -217,32 +217,3 @@ run = "prek run --all-files --skip no-commit-to-branch"
 [tasks.docs]
 description = "README.md のタスク一覧を mise.toml から生成し直す"
 run = "mise generate task-docs --inject --output README.md"
-
-[tasks.template-diff]
-description = "共通ファイルを dope-corp/template の main と比べて差分を表示する"
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-repo="dope-corp/template"
-# 比べる対象は template の main にあるファイル。README.md / CODEOWNERS / mise.lock はリポジトリごとに書き換えるので比べない
-# 一覧と内容を同じ版で比べ、パスを URL に埋め込まないよう、内容は blob の SHA で取得する
-entries="$(gh api "repos/${repo}/git/trees/main?recursive=1" \
-  --jq '.tree[] | select(.type == "blob") | select(.path != "README.md" and .path != ".github/CODEOWNERS" and .path != "mise.lock") | "\(.sha)\t\(.path)"')"
-upstream="$(mktemp)"
-trap 'rm -f "${upstream}"' EXIT
-failed=0
-while IFS=$'\t' read -r sha f; do
-  if [[ ! -f "${f}" ]]; then
-    echo "!! ${f}: missing locally"
-    continue
-  fi
-  # 取得できないファイルは比べられていないので、最後に失敗にする
-  if ! gh api "repos/${repo}/git/blobs/${sha}" -H 'Accept: application/vnd.github.raw+json' > "${upstream}"; then
-    echo "!! ${f}: fetch failed" >&2
-    failed=1
-    continue
-  fi
-  diff -u --label "template/${f}" --label "${f}" "${upstream}" "${f}" || true
-done <<< "${entries}"
-exit "${failed}"
-'''

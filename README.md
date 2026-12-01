@@ -208,6 +208,10 @@ lint・整形・CI・依存関係の更新の設定は、ルートの `.pre-comm
 
 `mise install` が git の hook を設定し、commit のたびに整形・lint・secret の検査が走ります。検査の内容・CI・依存関係の更新の仕組みは [docs/development.md](docs/development.md) にあります。
 
+## ライセンス
+
+このリポジトリのコードと設定は [Apache License 2.0](LICENSE) です。取得して動かすモデルには、それぞれのライセンスが適用されます ([docs/models.md](docs/models.md))。
+
 ## タスク一覧
 
 `mise run <task>` で実行できるタスクです。`mise.toml` から自動で生成しています。
@@ -284,12 +288,6 @@ Apple Silicon の構成で、アプリの Ollama か ComfyUI をホストで起�
 - **`<app>`**
 
   **Choices:** `text`, `image`, `video`
-
-## `template-diff`
-
-- **Usage:** `template-diff`
-
-共通ファイルを dope-corp/template の main と比べて差分を表示する
 
 ## `text:code`
 
