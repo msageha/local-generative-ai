@@ -1,16 +1,18 @@
 # exact version で pin し、latest にしない (Renovate が mise.lock と合わせて更新する)。
 # 手で変えたら `mise lock` で mise.lock を追従させる。
 [tools]
-prek = "0.5.9"
-actionlint = "1.7.12"
+prek = "0.5.10"
+jactionlint = "2.6.0"
 dprint = "0.64.3"
 gitleaks = "8.30.1"
 # apps/text/update-digests.sh が manifest を検証するのに使う
 jq = "1.8.2"
-# actionlint は PATH に shellcheck があるときだけ run: を検査するため、ローカルと CI で揃えて pin する
+# jactionlint は PATH の shellcheck で run: を検査するため、ローカルと CI で揃えて pin する。shellcheck hook も使う
 shellcheck = "0.11.0"
 zizmor = "1.32.0"
 typos = "1.52.2"
+# claude-sweep の reusable workflow が使う
+gh = "2.104.0"
 # Apple Silicon の構成 (apps/text/compose.apple.yaml) でホストに動かす Ollama。MLX は Apple Silicon の macOS でしか動かないので、そこにだけ入れる。
 # apps/text/compose.yaml の ollama/ollama イメージと同じバージョンにする
 ollama = { version = "0.40.17", os = ["macos/arm64"] }
@@ -22,6 +24,11 @@ postinstall = "prek install"
 
 [settings]
 lockfile = true
+
+# 手元でも CI の --locked と同じく mise.lock に無い版を拒否する。[settings] の locked はユーザーのグローバルな
+# tool にも効くので、このリポジトリの tool だけに効く tool_config に置く
+[tool_config]
+locked = true
 
 # compose に渡す設定。未設定の項目は各アプリの compose.yaml の既定値が使われる。
 # 変えるときは行のコメントを外す。手元だけの値と secret は、git 管理外の mise.local.toml の [env] に書く。
@@ -201,6 +208,12 @@ long_about "aider でコードを編集する。aider は git と連携するが
 '''
 run = "dir=$(CDPATH='' cd -- \"${MOUNT_DIR:-.}\" && pwd) && MOUNT_DIR=$dir exec apps/text/compose-running.sh run --rm --no-deps --user \"$(id -u):$(id -g)\" ${MODEL:+-e AIDER_MODEL=ollama_chat/$MODEL} aider --no-auto-commits --no-dirty-commits"
 
+[tasks.pre-commit]
+description = "全ファイルに pre-commit の hook を実行する (CI の prek job のうち online の検査を除く部分)"
+# no-commit-to-branch は検証ではないので、main を checkout したままでも検証できるよう外す。
+# SKIP= の環境変数ではなく option で外すのは、Windows の cmd で動かないため
+run = "prek run --all-files --skip no-commit-to-branch"
+
 [tasks.docs]
-description = "README.md のタスク一覧を mise.toml と同期する"
+description = "README.md のタスク一覧を mise.toml から生成し直す"
 run = "mise generate task-docs --inject --output README.md"

@@ -8,13 +8,19 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# job 名がそのまま required status check の名前になるため、変えるときは ruleset の設定も合わせる
+# job の name は required status check の名前になる (reusable workflow を呼ぶ job は "<この job の name> / <本体の job の name>")。
+# 変えるときは ruleset と .github/jactionlint.yaml の required-checks も揃える
 jobs:
   prek:
+    name: prek
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,26 +29,29 @@ jobs:
         with:
           persist-credentials: false
 
-      # mise.lock があると `mise install --locked` になり、mise.toml と食い違えばここで失敗する
+      # リポジトリの Actions 許可設定で jdx/mise-action@* を許可している必要がある。
+      # mise.lock があると --locked で install するので、mise.toml と食い違えばここで失敗する
       - name: Install mise
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
 
       - name: Run prek
-        run: mise exec -- prek run --all-files
+        run: mise run pre-commit
+
+      # hook は commit を GitHub API に依存させないよう offline で動くので、online の検査 (impostor commit 等) はここで行う。
+      # token はこの step にだけ渡す
+      - name: Run zizmor with online audits
+        run: mise exec -- zizmor --persona auditor --strict-collection .
+        env:
+          ZIZMOR_GITHUB_TOKEN: ${{ github.token }}
+
+      # zizmor と同じく online の検査はここで行う。strict: 照会できなかった action を黙って飛ばさない
+      - name: Run jactionlint with online checks
+        run: mise exec -- jactionlint --strict-exit --online=strict
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   gitleaks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # gitleaks で全履歴をスキャンするため
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
-
-      - name: Run gitleaks
-        run: mise exec -- gitleaks git --redact -v .
+    name: gitleaks
+    permissions:
+      contents: read
+    uses: dope-corp/.github/.github/workflows/reusable-gitleaks.yaml@5560af6f744d9cdd4b9ee522cff86519bf0cf86e # v1.0.9

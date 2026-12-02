@@ -9,8 +9,11 @@ on:
     - cron: "0 15 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
 
 concurrency:
   group: ollama-models
@@ -18,7 +21,10 @@ concurrency:
 
 jobs:
   publish:
+    name: publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # ollama-digests ブランチに push するため
     timeout-minutes: 10
     env:
       BRANCH: ollama-digests
@@ -36,23 +42,23 @@ jobs:
         run: |
           apps/text/update-digests.sh
           jq -Rn '[inputs | sub("^\\s+"; "") | select(test("^(#|$)") | not) | [splits("\\s+")] | {key: .[1], value: .[2]}] | from_entries' \
-            apps/text/models.txt > "$RUNNER_TEMP/digests.json"
-          cat "$RUNNER_TEMP/digests.json"
+            apps/text/models.txt > "${RUNNER_TEMP}/digests.json"
+          cat "${RUNNER_TEMP}/digests.json"
 
       - name: Publish to the data branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git fetch --depth 1 "$remote" "$BRANCH" && git show FETCH_HEAD:digests.json | cmp -s - "$RUNNER_TEMP/digests.json"; then
+          if git fetch --depth 1 "${remote}" "${BRANCH}" && git show FETCH_HEAD:digests.json | cmp -s - "${RUNNER_TEMP}/digests.json"; then
             echo "digests.json に変更が無い"
             exit 0
           fi
           # 履歴は要らないので、毎回 1 commit だけのブランチに置き換える
-          publish="$RUNNER_TEMP/publish"
-          git init -q -b "$BRANCH" "$publish"
-          cp "$RUNNER_TEMP/digests.json" "$publish/"
-          git -C "$publish" add digests.json
-          git -C "$publish" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+          publish="${RUNNER_TEMP}/publish"
+          git init -q -b "${BRANCH}" "${publish}"
+          cp "${RUNNER_TEMP}/digests.json" "${publish}/"
+          git -C "${publish}" add digests.json
+          git -C "${publish}" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "chore: update ollama model digests"
-          git -C "$publish" push --force "$remote" "$BRANCH"
+          git -C "${publish}" push --force "${remote}" "${BRANCH}"

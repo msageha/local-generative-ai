@@ -1,20 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests",
+    "github>dope-corp/.github:renovate-preset#v1.0.9",
     "docker:pinDigests"
-  ],
-  "timezone": "Asia/Tokyo",
-  "lockFileMaintenance": {
-    "enabled": true
-  },
-  "pre-commit": {
-    "enabled": true
-  },
-  "minimumReleaseAge": "7 days",
-  "schedule": [
-    "before 9am on monday"
   ],
   "packageRules": [
     {
@@ -25,33 +13,11 @@
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
-      "description": "PR が乱立しないよう、major 以外の更新は manager を問わず 1 つの PR にまとめる",
+      "description": "このリポジトリの pin・digest の更新 (compose のイメージ・apps/text/models.txt のモデル・action の digest) も、minor / patch と同じく CI が通れば自動 merge する",
       "matchUpdateTypes": [
-        "minor",
-        "patch",
         "pin",
         "digest",
         "pinDigest"
-      ],
-      "groupName": "all non-major dependencies",
-      "groupSlug": "all-minor-patch"
-    },
-    {
-      "description": "major 以外は minimumReleaseAge 経過後、GitHub の auto-merge で merge する。main の ruleset が prek / gitleaks の green を必須にしているので、CI が通るまで merge されない。major は猶予期間だけでは供給網攻撃への備えが足りないため人手でレビューする",
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "digest",
-        "pinDigest"
-      ],
-      "automerge": true,
-      "automergeType": "pr"
-    },
-    {
-      "description": "lock file maintenance (mise.lock の再解決) は mise.toml で固定した版を変えず、その版の配布物の情報 (URL・checksum など) だけを更新するので、CI が green なら自動 merge する",
-      "matchUpdateTypes": [
-        "lockFileMaintenance"
       ],
       "automerge": true,
       "automergeType": "pr"
@@ -82,32 +48,6 @@
       ],
       "depNameTemplate": "Comfy-Org/ComfyUI",
       "datasourceTemplate": "github-releases",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": ".dprint.json の公式 plugin (dprint/dprint-plugin-*) の WASM URL を更新する。@ 以降の sha256 は github-release-attachments datasource が release asset のハッシュから追従させる",
-      "managerFilePatterns": [
-        "/(^|/)\\.dprint\\.json$/"
-      ],
-      "matchStrings": [
-        "https://plugins\\.dprint\\.dev/(?<depName>[a-z0-9-]+)-(?<currentValue>\\d+\\.\\d+\\.\\d+)\\.wasm(?:@(?<currentDigest>[a-f0-9]{64}))?"
-      ],
-      "datasourceTemplate": "github-release-attachments",
-      "packageNameTemplate": "dprint/dprint-plugin-{{depName}}",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": ".dprint.json の g-plane plugin の WASM URL を更新する。tag に v が付くので currentValue に含めて照合する",
-      "managerFilePatterns": [
-        "/(^|/)\\.dprint\\.json$/"
-      ],
-      "matchStrings": [
-        "https://plugins\\.dprint\\.dev/g-plane/(?<depName>[a-z0-9_-]+)-(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\.wasm(?:@(?<currentDigest>[a-f0-9]{64}))?"
-      ],
-      "datasourceTemplate": "github-release-attachments",
-      "packageNameTemplate": "g-plane/{{depName}}",
       "versioningTemplate": "semver"
     }
   ],

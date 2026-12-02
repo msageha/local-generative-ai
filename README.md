@@ -1,5 +1,7 @@
 # local-generative-ai
 
+[![CI](https://github.com/msageha/local-generative-ai/actions/workflows/ci.yaml/badge.svg?event=pull_request)](https://github.com/msageha/local-generative-ai/actions/workflows/ci.yaml)
+
 手元のマシンで生成 AI のモデルを動かす環境です。LLM はブラウザのチャット画面 ([Open WebUI](https://github.com/open-webui/open-webui)) と端末で動く AI コーディングアシスタント ([aider](https://aider.chat/)) から、画像と動画の生成は [ComfyUI](https://github.com/Comfy-Org/ComfyUI) から使います。Claude Code や Codex が安全フィルターで断るタスク (セキュリティ研究・exploit の分析・センシティブな創作など) に使うため、拒否を減らした LLM を中心に収録しています。
 
 環境は、text (LLM)・image (画像の生成)・video (動画の生成) の 3 つのアプリに分かれています。アプリはそれぞれ独立した Docker Compose の project で、単独でも組み合わせても起動できます。text と image の両方を起動していれば、Open WebUI のチャットから画像も生成できます。
@@ -200,11 +202,15 @@ mise は `[env]` の値をシェルの環境変数より優先し、値の中の
 | `text/ollama/`、`<app>/comfyui/models/`                              | `mise run pull <app>` で取り直せる (固定した版が配布元に残っている限り) |
 | `<app>/comfyui-runtime/`                                             | `mise run serve <app>` が入れ直す                                       |
 
-lint・整形・CI・依存関係の更新の設定は、ルートの dotfile (`.pre-commit-config.yaml`・`.dprint.json`・`.commitlintrc.mjs` など) と `.github/` にあります。
+lint・整形・CI・依存関係の更新の設定は、ルートの `.pre-commit-config.yaml`・`typos.toml`、`.config/` (dprint・commitlint) と `.github/` にあります。
 
 ## 開発
 
 `mise install` が git の hook を設定し、commit のたびに整形・lint・secret の検査が走ります。検査の内容・CI・依存関係の更新の仕組みは [docs/development.md](docs/development.md) にあります。
+
+## ライセンス
+
+このリポジトリのコードと設定は [Apache License 2.0](LICENSE) です。取得して動かすモデルには、それぞれのライセンスが適用されます ([docs/models.md](docs/models.md))。
 
 ## タスク一覧
 
@@ -216,7 +222,7 @@ lint・整形・CI・依存関係の更新の設定は、ルートの dotfile (`
 
 - **Usage:** `docs`
 
-README.md のタスク一覧を mise.toml と同期する
+README.md のタスク一覧を mise.toml から生成し直す
 
 ## `down`
 
@@ -250,6 +256,12 @@ Open WebUI の画像生成を image アプリの ComfyUI につなぐ。
 - **`<app>`**
 
   **Choices:** `text`, `image`, `video`
+
+## `pre-commit`
+
+- **Usage:** `pre-commit`
+
+全ファイルに pre-commit の hook を実行する (CI の prek job のうち online の検査を除く部分)
 
 ## `pull`
 
