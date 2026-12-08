@@ -6,11 +6,13 @@
   ],
   "packageRules": [
     {
-      "description": "ghcr.io のイメージや、tag が付け替えられた GitHub Actions の digest 更新など、公開日時を取れない更新がある。既定 (timestamp-required) ではそれらが常に pending になり、同じ PR にまとめた更新ごと自動 merge が止まるので、公開日時がある版にだけ minimumReleaseAge を適用する",
+      "description": "minimumReleaseAge は、候補を選ぶ段階 (internalChecksFilter: strict) で判定し、7 日経っていない版と公開日時の無い版を取り込まない。branch の status check は digest の更新に公開日時を渡せず、7 日を過ぎても pending のまま自動 merge を止める (renovatebot/renovate#45236) ので、直るまで付けない",
       "matchPackageNames": [
         "*"
       ],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
+      "statusCheckWhen": {
+        "minimumReleaseAge": "never"
+      }
     },
     {
       "description": "このリポジトリの pin・digest の更新 (compose のイメージ・apps/text/models.txt のモデル・action の digest) も、minor / patch と同じく CI が通れば自動 merge する",
@@ -53,10 +55,10 @@
   ],
   "customDatasources": {
     "ollama-digests": {
-      "description": "ollama-models.yaml が ollama-digests ブランチに置く、source ごとの manifest の sha256。Ollama 形式のレジストリは manifest の digest を返さず、Renovate では計算できないため",
-      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/msageha/local-generative-ai/ollama-digests/digests.json",
+      "description": "ollama-models.yaml が ollama-digests ブランチに置く、source ごとの manifest の sha256 とそれを最初に観測した日時。Ollama 形式のレジストリは manifest の digest も公開日時も返さないため、観測した日時を公開日時として minimumReleaseAge に使う",
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/msageha/local-generative-ai/ollama-digests/releases.json",
       "transformTemplates": [
-        "{\"releases\": [{\"version\": \"pinned\", \"digest\": $lookup($, \"{{{packageName}}}\")}]}"
+        "{\"releases\": [{\"version\": \"pinned\", \"digest\": $lookup($, \"{{{packageName}}}\").digest, \"releaseTimestamp\": $lookup($, \"{{{packageName}}}\").releaseTimestamp}]}"
       ]
     }
   }

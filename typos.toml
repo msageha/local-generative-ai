@@ -1,6 +1,2 @@
 [default]
 locale = "en-us"
-
-[default.extend-identifiers]
-# Renovate の設定項目名で、綴りを変えられない
-minimumReleaseAgeBehaviour = "minimumReleaseAgeBehaviour"

@@ -1,5 +1,8 @@
-# exact version で pin し、latest にしない (Renovate が mise.lock と合わせて更新する)。
-# 手で変えたら `mise lock` で mise.lock を追従させる。
+# exact version で pin し、latest にしない (Renovate が公開から 7 日経った版へ mise.lock と合わせて更新する)。
+# 版を固定しない指定 ("2"・"latest" 等) にするなら、tool option の minimum_release_age = "7d" も付ける。その版は Renovate の
+# lock file maintenance が上げ、Renovate が mise を動かす safe mode は下の [settings] を読まない。
+# 手で上げるときは `mise upgrade --bump <tool>` で公開から 7 日経った版を選び (exact version を手で書くと猶予がかからない)、
+# `mise lock` で mise.lock を追従させる。
 [tools]
 prek = "0.5.10"
 jactionlint = "2.6.0"
@@ -24,8 +27,7 @@ postinstall = "prek install"
 
 [settings]
 lockfile = true
-# 版を固定しない指定 (node = "26"、python = "3.14" 等) の tool を lockFileMaintenance の mise lock --bump が上げるとき、
-# 公開から 7 日未満の版を選ばない。Renovate は lockFileMaintenance の猶予期間を判定できないので、mise に守らせる
+# 手元で版を選ぶとき (mise upgrade --bump 等) も、Renovate と同じく公開から 7 日経った版だけを選ぶ
 minimum_release_age = "7d"
 
 # 手元でも CI の --locked と同じく mise.lock に無い版を拒否する。[settings] の locked はユーザーのグローバルな
@@ -189,9 +191,9 @@ long_about "text アプリの Ollama に登録済みの LLM を一覧する。\n
 run = "apps/text/compose-running.sh run --rm --no-deps --entrypoint ollama ollama-init list"
 
 [tasks."text:digests"]
-description = "apps/text/models.txt の digest を各 tag が今指す manifest に更新する (digest の無い行には追記する)"
+description = "apps/text/models.txt の digest の無い行に、tag が今指す manifest の digest を書き込む"
 usage = '''
-long_about "apps/text/models.txt の digest を各 tag が今指す manifest に更新する (digest の無い行には追記する)。\n\nLLM を追加・変更したときに使う。手順は docs/models.md の「LLM を追加する」にある。既存のモデルの digest は Renovate が更新する。"
+long_about "apps/text/models.txt の digest の無い行に、tag が今指す manifest の digest を書き込む。\n\nLLM を追加したときに使う。手順は docs/models.md の「LLM を追加する」にある。source を変えた行は、digest を消してから実行する。既存のモデルの digest は、Renovate が tag の更新から 7 日待ってから更新する。"
 '''
 run = "apps/text/update-digests.sh"
 

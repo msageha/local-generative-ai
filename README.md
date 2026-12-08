@@ -302,9 +302,9 @@ aider でコードを編集する。aider は git と連携するが、変更を
 
 ## `text:digests`
 
-apps/text/models.txt の digest を各 tag が今指す manifest に更新する (digest の無い行には追記する)。
+apps/text/models.txt の digest の無い行に、tag が今指す manifest の digest を書き込む。
 
-LLM を追加・変更したときに使う。手順は docs/models.md の「LLM を追加する」にある。既存のモデルの digest は Renovate が更新する。
+LLM を追加したときに使う。手順は docs/models.md の「LLM を追加する」にある。source を変えた行は、digest を消してから実行する。既存のモデルの digest は、Renovate が tag の更新から 7 日待ってから更新する。
 
 
 - **Usage:** `text:digests`

@@ -47,8 +47,9 @@ fi
 if [[ ! -x $root/venv/bin/python ]]; then
   uv venv --python 3.13 "$root/venv"
 fi
-# 依存が揃っていれば何も入れずに終わる。PyPI の macOS 向けの torch は Metal (MPS) を使える
-uv pip install --python "$root/venv/bin/python" torch torchvision torchaudio -r "$install_dir/requirements.txt"
+# 依存が揃っていれば何も入れずに終わる。PyPI の macOS 向けの torch は Metal (MPS) を使える。
+# Renovate の更新と同じく、公開から 7 日経った版だけを入れる
+uv pip install --python "$root/venv/bin/python" --exclude-newer "7 days" torch torchvision torchaudio -r "$install_dir/requirements.txt"
 
 # ComfyUI は base directory の下の custom_nodes を作らずに読み、無いと起動に失敗する (v0.46.0 で確認)
 mkdir -p "$PWD/data/$app/comfyui/custom_nodes"
