@@ -52,7 +52,9 @@ services:
     ]
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f
+    # Open WebUI が ghcr.io から Docker Hub へ複製している同じイメージ。Renovate は ghcr.io の公開日時を取れず、
+    # 公開から 7 日経ったかを判定できない版は取り込まないので、Docker Hub から取る
+    image: openwebui/open-webui:0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f
     depends_on:
       ollama:
         condition: service_healthy

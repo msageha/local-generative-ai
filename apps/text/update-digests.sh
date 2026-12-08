@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-# models.txt の各モデルの digest を、source の tag が今指す manifest の sha256 に書き換える。
-# digest の無い行には source の直後に足す (後ろの列はそのまま残す)。manifest を取得できなかった行は元のまま残して続け、最後に非 0 で終了する。
+# models.txt の digest の無い行に、source の tag が今指す manifest の sha256 を source の直後に足す (後ろの列はそのまま残す)。
+# --all を付けると、digest のある行も書き換える。既存の digest の更新は、観測から 7 日待つ Renovate に任せるので、
+# --all は Renovate に渡す digest を求める workflow だけが使う。manifest を取得できなかった行は元のまま残して続け、最後に非 0 で終了する。
 set -euo pipefail
 
+all=false
+if [[ ${1:-} == --all ]]; then
+  all=true
+  shift
+fi
 models_file=${1:-"$(dirname "$0")/models.txt"}
 # 権限を保ったまま置き換えるため、元のファイルを複製して書き込み先にする
 tmp=$(mktemp "${models_file}.XXXXXX")
@@ -21,6 +27,9 @@ while IFS= read -r line || [[ -n $line ]]; do
   if [[ ${digest:-} != sha256:* ]]; then
     rest="${digest:-}${rest:+ $rest}"
     digest=""
+  elif [[ $all == false ]]; then
+    printf '%s\n' "$line"
+    continue
   fi
   name=${source%:*}
   # pull-models.sh が受け付ける形と同じ

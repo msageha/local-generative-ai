@@ -6,10 +6,10 @@ FROM python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d
 ARG COMFYUI_VERSION
 ADD https://github.com/Comfy-Org/ComfyUI.git#${COMFYUI_VERSION} /opt/comfyui
 WORKDIR /opt/comfyui
-# NVIDIA 20 系以降の GPU は CUDA 13.0 以上の PyTorch が要る (ComfyUI の README)。その版は PyTorch の index にあるので、
-# 先にそこから入れ、requirements.txt の torch をそれで満たす
-RUN pip install --no-cache-dir torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130 \
-  && pip install --no-cache-dir -r requirements.txt
+# NVIDIA 20 系以降の GPU は CUDA 13.0 以上の PyTorch が要る (ComfyUI の README)。PyPI の Linux 向けの torch は 2.11 から
+# CUDA 13 で build されている。ComfyUI の README が案内する PyTorch の index は upload-time を返さず、--uploaded-prior-to で
+# 公開から 7 日経った版に絞れないので、PyPI から入れる
+RUN pip install --no-cache-dir --uploaded-prior-to P7D "torch>=2.11" torchvision torchaudio -r requirements.txt
 
 EXPOSE 8188
 # ComfyUI は base directory の下の custom_nodes を作らずに読み、無いと起動に失敗する (v0.46.0 で確認) ので先に作る。

@@ -71,12 +71,14 @@ Renovate の設定は `.github/renovate.json` で、[dope-corp/.github の prese
 
 自動の merge は、Renovate 自身が全 status check の成功を確かめてから次の実行で行います (GitHub の auto-merge は使わない)。
 
-Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。[dope-corp/.github](https://github.com/dope-corp/.github) の preset と reusable workflow は同じ管理者が保守しているので待ちません。公開日時を取得できない次のものも、待たずに取り込みます。
+Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。[dope-corp/.github](https://github.com/dope-corp/.github) の preset と reusable workflow は同じ管理者が保守しているので待ちません。公開日時を取得できない更新は取り込まず、Dependency Dashboard の「Pending Status Checks」に残します。取り込むなら Dashboard から手で承認します。ghcr.io などの公開日時を返さない registry のイメージは更新が止まるので、イメージは Docker Hub から取ります。この判定は PR を作る前に行い、PR に `renovate/stability-days` の status check は付けません (digest の更新でこの check が pending のまま残る不具合 [renovatebot/renovate#45236](https://github.com/renovatebot/renovate/issues/45236) があるため)。
 
-- ghcr.io のイメージ
-- tag が付け替えられた action の digest
-- モデルの digest
-- `mise.lock` の再生成
+次のものは、7 日を待つ仕組みが働きません。
+
+- action の digest: Renovate は tag の日時 (lightweight tag では commit の日時) で判定するので、既存の tag が古い日時の commit へ付け替えられると待たずに取り込みます
+- `mise.lock` の再生成 (lock file maintenance): Renovate は公開日時を判定できず、`mise.toml` の `[settings]` の `minimum_release_age` も読みません。`mise.toml` の tool はすべて exact version で固定しているので、再生成で版は変わりません
+
+手元で版を選ぶときは、`mise.toml` の `minimum_release_age` が mise に同じ 7 日を守らせます。
 
 ### モデルの digest
 
@@ -84,12 +86,12 @@ Ollama 形式のレジストリは manifest の digest を返さないので、R
 
 ```mermaid
 flowchart LR
-  wf["ollama-models.yaml<br>(毎日 0 時 Asia/Tokyo)"] -- "各 tag が今指す manifest の sha256" --> json["ollama-digests ブランチの<br>digests.json"]
+  wf["ollama-models.yaml<br>(毎日 0 時 Asia/Tokyo)"] -- "各 tag が今指す manifest の sha256<br>と最初に観測した日時" --> json["ollama-digests ブランチの<br>releases.json"]
   json -- "custom datasource として読む" --> renovate[Renovate]
   renovate -- "digest を更新する PR" --> models["apps/text/models.txt"]
 ```
 
-モデルを追加してから最初の計算までは、Renovate の Dependency Dashboard に digest を決められないという警告が出ます。
+Renovate は、workflow が新しい digest を最初に観測した日時を公開日時として、7 日待ってから取り込みます。モデルを追加してから最初の計算までは、Renovate の Dependency Dashboard に digest を決められないという警告が出ます。
 
 ### Ollama の版
 
@@ -102,7 +104,7 @@ Ollama は次の 2 か所で固定しており、同じ版にそろえます。�
 
 ### ComfyUI と画像・動画のモデル
 
-ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1 か所で固定し、NVIDIA の構成のイメージ (`apps/shared/comfyui/Dockerfile`) と Apple Silicon の構成のホストへの導入 (`apps/shared/comfyui/serve.sh`) の両方がこの値を使います。ComfyUI の Python の依存 (PyTorch を含む) は固定しておらず、イメージを build したときと、ホストに入れたときの最新の版が入ります。
+ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1 か所で固定し、NVIDIA の構成のイメージ (`apps/shared/comfyui/Dockerfile`) と Apple Silicon の構成のホストへの導入 (`apps/shared/comfyui/serve.sh`) の両方がこの値を使います。ComfyUI の Python の依存 (PyTorch を含む) は固定しておらず、イメージを build したときと、ホストに入れたときに、公開から 7 日経った版のうち最新のものが入ります。
 
 `apps/image/models.txt`・`apps/video/models.txt` の commit と sha256 は Renovate では更新されません。モデルを更新するときは、「[画像・動画のモデルを追加する](models.md#画像動画のモデルを追加する)」の手順で行を書き換えます。
 

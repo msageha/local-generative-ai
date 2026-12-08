@@ -1,8 +1,9 @@
 name: Ollama model digests
 
-# apps/text/models.txt の各 source の tag が今指す manifest の sha256 を求め、ollama-digests ブランチの digests.json に置く。
-# Renovate はこれを custom datasource として読み、models.txt の digest を更新する PR を作る。
-# Ollama 形式のレジストリは manifest の digest を返さず、Renovate では計算できないため、この workflow が計算を担う。
+# apps/text/models.txt の各 source の tag が今指す manifest の sha256 を求め、それを最初に観測した日時と合わせて
+# ollama-digests ブランチの releases.json に置く。Renovate はこれを custom datasource として読み、観測から
+# minimumReleaseAge が経った digest へ models.txt を更新する PR を作る。
+# Ollama 形式のレジストリは manifest の digest も公開日時も返さず、Renovate では求められないため、この workflow が担う。
 on:
   schedule:
     # 毎日 00:00 JST
@@ -40,7 +41,7 @@ jobs:
       # 公開済みの新しい digest が巻き戻る
       - name: Resolve digests
         run: |
-          apps/text/update-digests.sh
+          apps/text/update-digests.sh --all
           jq -Rn '[inputs | sub("^\\s+"; "") | select(test("^(#|$)") | not) | [splits("\\s+")] | {key: .[1], value: .[2]}] | from_entries' \
             apps/text/models.txt > "${RUNNER_TEMP}/digests.json"
           cat "${RUNNER_TEMP}/digests.json"
@@ -50,15 +51,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git fetch --depth 1 "${remote}" "${BRANCH}" && git show FETCH_HEAD:digests.json | cmp -s - "${RUNNER_TEMP}/digests.json"; then
-            echo "digests.json に変更が無い"
+          previous="${RUNNER_TEMP}/previous.json"
+          if ! git fetch --depth 1 "${remote}" "${BRANCH}" || ! git show FETCH_HEAD:releases.json > "${previous}"; then
+            echo '{}' > "${previous}"
+          fi
+          # 前回と同じ digest は前回の観測日時を引き継ぎ、変わった digest は今を観測日時にする。
+          # 前回を読めなければすべて今になり、猶予が延びる側に倒れる
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          jq --slurpfile previous "${previous}" --arg now "${now}" \
+            'with_entries(.value as $digest | .value = (
+              $previous[0][.key] | if .digest == $digest then . else {digest: $digest, releaseTimestamp: $now} end))' \
+            "${RUNNER_TEMP}/digests.json" > "${RUNNER_TEMP}/releases.json"
+          cat "${RUNNER_TEMP}/releases.json"
+          if cmp -s "${previous}" "${RUNNER_TEMP}/releases.json"; then
+            echo "releases.json に変更が無い"
             exit 0
           fi
           # 履歴は要らないので、毎回 1 commit だけのブランチに置き換える
           publish="${RUNNER_TEMP}/publish"
           git init -q -b "${BRANCH}" "${publish}"
-          cp "${RUNNER_TEMP}/digests.json" "${publish}/"
-          git -C "${publish}" add digests.json
+          cp "${RUNNER_TEMP}/releases.json" "${publish}/"
+          git -C "${publish}" add releases.json
           git -C "${publish}" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "chore: update ollama model digests"
           git -C "${publish}" push --force "${remote}" "${BRANCH}"
