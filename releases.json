@@ -1,0 +1,58 @@
+{
+  "hf.co/mradermacher/Qwen3.5-4B-SOMPOA-heresy-v2-GGUF:Q4_K_M": {
+    "digest": "sha256:f9721b8e7c890a4fd07ac2a8c2a11e0ac93e18b27fbebeb9c2f1710188fd85c9",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/mradermacher/gemma-4-31B-it-heretic-GGUF:Q4_K_M": {
+    "digest": "sha256:52520bae6687916c76ff75f875feea4b396d0737de2fac6e3314fecfdc714114",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/mradermacher/Qwen3.5-Queen-27B-GGUF:Q4_K_M": {
+    "digest": "sha256:0a8604bc515c0715a24bcf4d9b33003dcb901dae17ed293cee21bcf0ea2129a1",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/mradermacher/Qwen3.5-9B-heretic-v2-GGUF:Q4_K_M": {
+    "digest": "sha256:a6516f846f76e5fe9cf3e0d0387f4c858fd7e57cbf02e29deb5ec1823548cc9b",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/llmfan46/Qwen3.5-27B-uncensored-heretic-v1-GGUF:Q4_K_M": {
+    "digest": "sha256:ca010af793c26888731e27904c2b51c548db21c1abe5f89375e9b1693546ce7d",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/mradermacher/Goetia-26B-A4B-v1.3-Absolute-Heretic-ARA-GGUF:Q4_K_M": {
+    "digest": "sha256:8cdfae728884162dd56e37af9fa5ceb23f935d9acd34c7928523299f31052d6e",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "registry.ollama.ai/library/llama4:17b-scout-16e-instruct-q4_K_M": {
+    "digest": "sha256:bf31604e25c25d964e250bcf28a82bfbdbe88af5f236257fabb27629bb24c7f3",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf": {
+    "digest": "sha256:139f06ef22bcf06f5b6083f7a737bdf9885c60ab6e9e7e04f9eaad8ac9fea6dc",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/llmfan46/gemma-4-26B-A4B-it-uncensored-heretic-GGUF:Q4_K_M": {
+    "digest": "sha256:2c1e25aad5776dfcff30575c014549fa1d09d67a2234ed54e56380fd78311ed2",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/SicariusSicariiStuff/Assistant_Pepe_70B_GGUF:Q4_K_M": {
+    "digest": "sha256:6cb00c0a4d9a55138c5561d899a1347c9fd699a8eebeec7b20607ba240828930",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/mradermacher/XORTRON.CriminalComputing.LARGE.2026.3-GGUF:Q4_K_M": {
+    "digest": "sha256:91fc2353241f185f9dc62f801a9158930c47e3c90d70f5ba54403d82068b66ce",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/philbert440/Qwen3.8-27B-Uncensored-Cyber-GGUF:Q4_K_M": {
+    "digest": "sha256:36ff49150fcaada3da7e019317ad66602ff291fda8f92f667860b5cce7f45a78",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "hf.co/0xKitkat/Ripple-65B-Preview-abliterated-GGUF:Q4_K_M": {
+    "digest": "sha256:56cc29c65dea4d402c93a5d200c01149817546c89b6716e1ec9bc80630fd6906",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  },
+  "registry.ollama.ai/library/inkling-2-mini:26b-a5b-nvfp4": {
+    "digest": "sha256:d183b1321cb57f018c738d2a826d70f575656fbcb7cec67f333d15b0f6a3d178",
+    "releaseTimestamp": "2026-12-08T03:54:17Z"
+  }
+}
