@@ -64,12 +64,11 @@ Claude Code の workflow には、リポジトリの secret `CLAUDE_CODE_OAUTH_T
 
 Renovate の設定は `.github/renovate.json` で、[msageha/.github の preset](https://github.com/msageha/.github/blob/main/renovate-preset.json) を tag で固定して参照し、このリポジトリ固有の設定を後に足しています。
 
-| 更新の種類                                   | PR                   | merge                                                                              |
-| -------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------- |
-| major 以外の版の更新 (minor・patch)          | 1 つの PR にまとめる | CI が通れば自動                                                                    |
-| pin・digest・pinDigest                       | 別の 1 つの PR       | CI が通れば自動 (workflow の action の digest を含むときは手で確認して merge する) |
-| `mise.lock` の再生成 (lock file maintenance) | 別の PR              | CI が通れば自動                                                                    |
-| major                                        | 個別の PR            | 手で確認して merge する                                                            |
+| 更新の種類                                                             | PR                   | merge                   |
+| ---------------------------------------------------------------------- | -------------------- | ----------------------- |
+| major 以外の版の更新 (minor・patch) と、イメージ・モデルの pin・digest | 1 つの PR にまとめる | CI が通れば自動         |
+| workflow の action の pin・digest                                      | 別の 1 つの PR       | 手で確認して merge する |
+| major                                                                  | 個別の PR            | 手で確認して merge する |
 
 自動の merge は、Renovate 自身が全 status check の成功を確かめてから次の実行で行います (GitHub の auto-merge は使わない)。
 

@@ -15,17 +15,19 @@
       }
     },
     {
-      "description": "このリポジトリの pin・digest の更新 (compose のイメージ・apps/text/models.txt のモデル) も、minor / patch と同じく CI が通れば自動 merge する",
+      "description": "このリポジトリの pin・digest の更新 (compose のイメージ・apps/text/models.txt のモデル) も、minor / patch の集約 PR に入れて CI が通れば自動 merge する (preset は pin・digest を人手でレビューする PR に分ける)",
       "matchUpdateTypes": [
         "pin",
         "digest",
         "pinDigest"
       ],
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
     },
     {
-      "description": "workflow の action の digest の更新は、tag の付け替え (乗っ取られた action の公開でよく起きる) でも起き、公開日時で猶予を判定できないので、自動で merge しない",
+      "description": "workflow の action の pin・digest の更新は、tag の付け替え (乗っ取られた action の公開でよく起きる) でも起き、公開日時で猶予を判定できないので、preset どおり人手でレビューする PR に入れ、自動で merge しない",
       "matchManagers": [
         "github-actions"
       ],
@@ -34,7 +36,9 @@
         "digest",
         "pinDigest"
       ],
-      "automerge": false
+      "automerge": false,
+      "groupName": "non-major dependencies to review",
+      "groupSlug": "non-major-review"
     }
   ],
   "customManagers": [
