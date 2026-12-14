@@ -48,26 +48,27 @@ Claude Code の workflow には、リポジトリの secret `CLAUDE_CODE_OAUTH_T
 
 ツール・イメージ・モデルは、digest か exact version で固定しています (ComfyUI の Python の依存は除く。「[ComfyUI と画像・動画のモデル](#comfyui-と画像動画のモデル)」を参照)。Renovate は、毎週月曜 9 時前 (Asia/Tokyo) の時間帯に、次のものに更新があれば PR を作ります。
 
-| 更新するもの                                                                                 | 固定の形                 |
-| -------------------------------------------------------------------------------------------- | ------------------------ |
-| `mise.toml` のツールと `mise.lock`                                                           | exact version            |
-| compose ファイル (各アプリの `compose*.yaml`・`apps/shared/comfyui/compose.yaml`) のイメージ | `<tag>@sha256:<digest>`  |
-| `apps/shared/comfyui/Dockerfile` のベースイメージ                                            | `<tag>@sha256:<digest>`  |
-| `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION`                                      | GitHub の release の tag |
-| workflow の `uses:`                                                                          | commit SHA               |
-| `.pre-commit-config.yaml` の hook                                                            | tag                      |
-| `.config/dprint.json` の plugin                                                              | version と sha256        |
-| `apps/text/models.txt` のモデル                                                              | manifest の digest       |
+| 更新するもの                                                                                                 | 固定の形                 |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| `mise.toml` のツールと `mise.lock`                                                                           | exact version            |
+| compose ファイル (各アプリの `compose*.yaml`・`apps/shared/comfyui/compose.yaml`) のイメージ                 | `<tag>@sha256:<digest>`  |
+| `apps/shared/comfyui/Dockerfile` のベースイメージ                                                            | `<tag>@sha256:<digest>`  |
+| `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION`                                                      | GitHub の release の tag |
+| workflow の `uses:`                                                                                          | commit SHA               |
+| `.pre-commit-config.yaml` の commitlint の hook の Node.js (`language_version`) と `additional_dependencies` | exact version            |
+| workflow の `mise-version` と mise-action の `version` (mise 本体)                                           | exact version            |
+| `.config/dprint.json` の plugin                                                                              | version と sha256        |
+| `apps/text/models.txt` のモデル                                                                              | manifest の digest       |
 
 ### merge の扱い
 
 Renovate の設定は `.github/renovate.json` で、[msageha/.github の preset](https://github.com/msageha/.github/blob/main/renovate-preset.json) を tag で固定して参照し、このリポジトリ固有の設定を後に足しています。
 
-| 更新の種類                                        | PR                   | merge                   |
-| ------------------------------------------------- | -------------------- | ----------------------- |
-| major 以外 (minor・patch・pin・digest・pinDigest) | 1 つの PR にまとめる | CI が通れば自動         |
-| `mise.lock` の再生成 (lock file maintenance)      | 別の PR              | CI が通れば自動         |
-| major                                             | 個別の PR            | 手で確認して merge する |
+| 更新の種類                                                             | PR                   | merge                   |
+| ---------------------------------------------------------------------- | -------------------- | ----------------------- |
+| major 以外の版の更新 (minor・patch) と、イメージ・モデルの pin・digest | 1 つの PR にまとめる | CI が通れば自動         |
+| workflow の action の pin・digest                                      | 別の 1 つの PR       | 手で確認して merge する |
+| major                                                                  | 個別の PR            | 手で確認して merge する |
 
 自動の merge は、Renovate 自身が全 status check の成功を確かめてから次の実行で行います (GitHub の auto-merge は使わない)。
 
