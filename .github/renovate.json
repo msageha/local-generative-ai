@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>msageha/.github:renovate-preset#v1.0.0",
+    "github>msageha/.github:renovate-preset#v1.0.1",
     "docker:pinDigests"
   ],
   "packageRules": [
@@ -15,7 +15,7 @@
       }
     },
     {
-      "description": "このリポジトリの pin・digest の更新 (compose のイメージ・apps/text/models.txt のモデル・action の digest) も、minor / patch と同じく CI が通れば自動 merge する",
+      "description": "このリポジトリの pin・digest の更新 (compose のイメージ・apps/text/models.txt のモデル) も、minor / patch と同じく CI が通れば自動 merge する",
       "matchUpdateTypes": [
         "pin",
         "digest",
@@ -23,6 +23,18 @@
       ],
       "automerge": true,
       "automergeType": "pr"
+    },
+    {
+      "description": "workflow の action の digest の更新は、tag の付け替え (乗っ取られた action の公開でよく起きる) でも起き、公開日時で猶予を判定できないので、自動で merge しない",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "pin",
+        "digest",
+        "pinDigest"
+      ],
+      "automerge": false
     }
   ],
   "customManagers": [
