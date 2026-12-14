@@ -6,11 +6,6 @@
 !/.github/
 !/.github/**/
 !/.github/CODEOWNERS
-!/.github/PULL_REQUEST_TEMPLATE.md
-!/.github/ISSUE_TEMPLATE/config.yml
-!/.github/ISSUE_TEMPLATE/bug_report.yaml
-!/.github/ISSUE_TEMPLATE/feature_request.yaml
-!/.github/SECURITY.md
 !/.github/jactionlint.yaml
 !/.github/workflows/ci.yaml
 !/.github/workflows/claude.yaml
@@ -62,6 +57,7 @@
 !/docs/*.md
 !/mise.toml
 !/mise.lock
+!/fnox.toml
 !/.pre-commit-config.yaml
 !/typos.toml
 
@@ -70,7 +66,7 @@
 !/.config/dprint.json
 
 # 後に書いた行が優先されるので、許可の行はこの節より上に足す。許可したディレクトリの下でも追跡しない。
-# 環境変数は mise.toml の [env] で渡し、.env は使わない
+# 環境変数は mise.toml の [env] と fnox で渡し、.env は使わない
 .env*
 *.local.toml
 *.pem

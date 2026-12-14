@@ -3,7 +3,8 @@ name: CI
 on:
   # main への変更は PR 経由で入れ、その PR で検証するため push トリガーは置かない
   pull_request:
-    types: [opened, synchronize, reopened]
+    # closed は、merge や close の後も走り続ける run を concurrency で cancel するためだけに受け、job はすべて skip する
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
@@ -13,7 +14,8 @@ defaults:
     shell: bash
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # merge で閉じた PR の closed では github.ref が base ブランチを指すので、PR の run は PR 番号で組む
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 # job の name は required status check の名前になる (reusable workflow を呼ぶ job は "<この job の name> / <本体の job の name>")。
@@ -21,6 +23,7 @@ concurrency:
 jobs:
   prek:
     name: prek
+    if: ${{ github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,7 +35,10 @@ jobs:
       # リポジトリの Actions 許可設定で jdx/mise-action@* を許可している必要がある。
       # mise.lock があると --locked で install するので、mise.toml と食い違えばここで失敗する
       - name: Install mise
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          # renovate: depName=jdx/mise
+          version: 2026.12.4
 
       - name: Run prek
         run: mise run pre-commit
@@ -52,6 +58,10 @@ jobs:
 
   gitleaks:
     name: gitleaks
+    if: ${{ github.event.action != 'closed' }}
     permissions:
       contents: read
-    uses: dope-corp/.github/.github/workflows/reusable-gitleaks.yaml@5560af6f744d9cdd4b9ee522cff86519bf0cf86e # v1.0.9
+    uses: msageha/.github/.github/workflows/reusable-gitleaks.yaml@209795cd88267af49607c1672673dfbf34cae1b9 # v1.0.0
+    with:
+      # renovate: depName=jdx/mise
+      mise-version: 2026.12.4
