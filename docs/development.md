@@ -32,7 +32,7 @@ GITHUB_TOKEN="$(gh auth token)" mise exec -- jactionlint --strict-exit --online=
 
 ## CI と GitHub Actions
 
-gitleaks・PR タイトルの検査・Claude の週次レビューは、[dope-corp/.github](https://github.com/dope-corp/.github) の reusable workflow を commit SHA で固定して呼びます。新しい版は Renovate の更新 PR で取り込みます。
+gitleaks・PR タイトルの検査・Claude の週次レビューは、[msageha/.github](https://github.com/msageha/.github) の reusable workflow を commit SHA で固定して呼びます。新しい版は Renovate の更新 PR で取り込みます。
 
 | workflow             | 動く契機                 | 内容                                                                                                                                                                                                                            |
 | -------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -61,7 +61,7 @@ Claude Code の workflow には、リポジトリの secret `CLAUDE_CODE_OAUTH_T
 
 ### merge の扱い
 
-Renovate の設定は `.github/renovate.json` で、[dope-corp/.github の preset](https://github.com/dope-corp/.github/blob/main/renovate-preset.json) を tag で固定して参照し、このリポジトリ固有の設定を後に足しています。
+Renovate の設定は `.github/renovate.json` で、[msageha/.github の preset](https://github.com/msageha/.github/blob/main/renovate-preset.json) を tag で固定して参照し、このリポジトリ固有の設定を後に足しています。
 
 | 更新の種類                                        | PR                   | merge                   |
 | ------------------------------------------------- | -------------------- | ----------------------- |
@@ -71,7 +71,7 @@ Renovate の設定は `.github/renovate.json` で、[dope-corp/.github の prese
 
 自動の merge は、Renovate 自身が全 status check の成功を確かめてから次の実行で行います (GitHub の auto-merge は使わない)。
 
-Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。[dope-corp/.github](https://github.com/dope-corp/.github) の preset と reusable workflow は同じ管理者が保守しているので待ちません。公開日時を取得できない更新は取り込まず、Dependency Dashboard の「Pending Status Checks」に残します。取り込むなら Dashboard から手で承認します。ghcr.io などの公開日時を返さない registry のイメージは更新が止まるので、イメージは Docker Hub から取ります。この判定は PR を作る前に行い、PR に `renovate/stability-days` の status check は付けません (digest の更新でこの check が pending のまま残る不具合 [renovatebot/renovate#45236](https://github.com/renovatebot/renovate/issues/45236) があるため)。
+Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。[msageha/.github](https://github.com/msageha/.github) の preset と reusable workflow は同じ管理者が保守しているので待ちません。公開日時を取得できない更新は取り込まず、Dependency Dashboard の「Pending Status Checks」に残します。取り込むなら Dashboard から手で承認します。ghcr.io などの公開日時を返さない registry のイメージは更新が止まるので、イメージは Docker Hub から取ります。この判定は PR を作る前に行い、PR に `renovate/stability-days` の status check は付けません (digest の更新でこの check が pending のまま残る不具合 [renovatebot/renovate#45236](https://github.com/renovatebot/renovate/issues/45236) があるため)。
 
 次のものは、7 日を待つ仕組みが働きません。
 
@@ -112,12 +112,12 @@ ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1
 
 リポジトリには次を設定しています。ファイルからは読めないので、変えるときはこの節も直します。
 
-| 設定           | 内容                                                                                                                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| merge 方式     | squash のみ。commit title は PR タイトル。merge 後にブランチを削除する                                                                                                                                                               |
-| ruleset (main) | PR 必須・squash のみ・force push と削除の禁止・linear history。required checks は `prek`・`gitleaks / gitleaks`・`pr-title / pr-title`                                                                                               |
-| secret         | secret scanning・push protection を有効にし、脆弱性は private vulnerability reporting で受け付ける                                                                                                                                   |
-| 雛形           | issue・PR の雛形と `SECURITY.md` はアカウントの既定 ([msageha/.github](https://github.com/msageha/.github)) を使う                                                                                                                   |
-| Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・dope-corp/.github の 3 つの reusable workflow (`dope-corp/.github/.github/workflows/reusable-<name>.yaml@*`) だけ。action は SHA pin が必須 |
+| 設定           | 内容                                                                                                                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| merge 方式     | squash のみ。commit title は PR タイトル。merge 後にブランチを削除する                                                                                                                                          |
+| ruleset (main) | PR 必須・squash のみ・force push と削除の禁止・linear history。required checks は `prek`・`gitleaks / gitleaks`・`pr-title / pr-title`                                                                          |
+| secret         | secret scanning・push protection を有効にし、脆弱性は private vulnerability reporting で受け付ける                                                                                                              |
+| 雛形           | issue・PR の雛形と `SECURITY.md` はアカウントの既定 ([msageha/.github](https://github.com/msageha/.github)) を使う                                                                                              |
+| Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・msageha/.github の reusable workflow (`msageha/.github/.github/workflows/reusable-*@*`) だけ。action は SHA pin が必須 |
 
 CI の job の `name` は required checks の名前になります (reusable workflow を呼ぶ job は `<呼び出し側の job の name> / <本体の job の name>`)。job の名前を変えたら、ruleset と `.github/jactionlint.yaml` の `required-checks` も揃えます。
