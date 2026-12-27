@@ -3,24 +3,24 @@ min_version = "2026.11.15"
 
 # exact version で pin し、latest にしない (Renovate が mise.lock と合わせて更新する)。
 [tools]
-prek = "0.6.0"
+prek = "0.6.1"
 arbitre = "v3.1.0"
-dprint = "0.66.1"
-fnox = "v1.51.0"
+dprint = "0.67.1"
+fnox = "v1.54.0"
 gitleaks = "8.30.1"
 typos = "1.53.0"
 zizmor = "1.33.1"
 # arbitre は PATH の shellcheck で run: を検査するため、ローカルと CI で揃えて pin する。shellcheck hook も使う
 shellcheck = "0.12.0"
 # claude-sweep の reusable workflow が使う
-gh = "2.106.1"
+gh = "2.108.0"
 # apps/text/update-digests.sh が manifest を検証するのに使う
 jq = "1.8.2"
 # Apple Silicon の構成 (apps/text/compose.apple.yaml) でホストに動かす Ollama。MLX は Apple Silicon の macOS でしか動かないので、そこにだけ入れる。
 # apps/text/compose.yaml の ollama/ollama イメージと同じバージョンにする
-ollama = { version = "0.40.17", os = ["macos/arm64"] }
+ollama = { version = "0.40.25", os = ["macos/arm64"] }
 # Apple Silicon の構成で、ホストに ComfyUI の依存と Python を入れる (apps/shared/comfyui/serve.sh)
-uv = { version = "0.13.9", os = ["macos/arm64"] }
+uv = { version = "0.14.0", os = ["macos/arm64"] }
 
 [hooks]
 # CI では git hook を入れない。CI は prek を直接実行し、prek を入れない job では prek install が失敗して警告になる。

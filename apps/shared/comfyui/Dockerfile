@@ -1,6 +1,6 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # NVIDIA GPU で動かす ComfyUI。Apple Silicon の構成ではホストで動かす (apps/shared/comfyui/serve.sh) ので使わない
-FROM python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 # 版は apps/shared/comfyui/compose.yaml の build args で決め、ホストで動かすときと揃える
 ARG COMFYUI_VERSION

@@ -17,7 +17,7 @@ qwen38              hf.co/HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MT
 gemma4-26b-heretic  hf.co/llmfan46/gemma-4-26B-A4B-it-uncensored-heretic-GGUF:Q4_K_M                                                           sha256:2c1e25aad5776dfcff30575c014549fa1d09d67a2234ed54e56380fd78311ed2
 assistant-pepe      hf.co/SicariusSicariiStuff/Assistant_Pepe_70B_GGUF:Q4_K_M                                                                  sha256:6cb00c0a4d9a55138c5561d899a1347c9fd699a8eebeec7b20607ba240828930
 xortron-large       hf.co/mradermacher/XORTRON.CriminalComputing.LARGE.2026.3-GGUF:Q4_K_M                                                      sha256:91fc2353241f185f9dc62f801a9158930c47e3c90d70f5ba54403d82068b66ce
-qwen38-cyber        hf.co/philbert440/Qwen3.8-27B-Uncensored-Cyber-GGUF:Q4_K_M                                                                 sha256:de79ba26bf881c2739fdc9b7404362bab3ebb99fb4cce7c77f96d981a84b6281
+qwen38-cyber        hf.co/philbert440/Qwen3.8-27B-Uncensored-Cyber-GGUF:Q4_K_M                                                                 sha256:36ff49150fcaada3da7e019317ad66602ff291fda8f92f667860b5cce7f45a78
 ripple-abliterated  hf.co/0xKitkat/Ripple-65B-Preview-abliterated-GGUF:Q4_K_M                                                                  sha256:56cc29c65dea4d402c93a5d200c01149817546c89b6716e1ec9bc80630fd6906
 # Ollama の library に MLX 形式の tag しか無いので、Apple Silicon の構成でだけ pull する
 inkling2-mini       registry.ollama.ai/library/inkling-2-mini:26b-a5b-nvfp4                                                                    sha256:d183b1321cb57f018c738d2a826d70f575656fbcb7cec67f333d15b0f6a3d178  mlx
