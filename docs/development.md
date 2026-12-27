@@ -32,13 +32,13 @@ GITHUB_TOKEN="$(gh auth token)" mise exec -- arbitre --strict-exit --online=stri
 
 ## CI と GitHub Actions
 
-gitleaks・PR タイトルの検査・Claude の週次レビューは、[msageha/.github](https://github.com/msageha/.github) の reusable workflow を commit SHA で固定して呼びます。新しい版は Renovate の更新 PR で取り込みます。
+gitleaks・PR タイトルの検査・`@claude` への応答・Claude の週次レビューは、[msageha/.github](https://github.com/msageha/.github) の reusable workflow を commit SHA で固定して呼びます。新しい版は Renovate の更新 PR で取り込みます。
 
 | workflow             | 動く契機                 | 内容                                                                                                                                                                                                                            |
 | -------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ci.yaml`            | pull request             | `prek` job が全ファイルに上の検査 (commit message の検査を除く) と online の検査をかけ、`gitleaks / gitleaks` job が commit の履歴全体から secret を探す                                                                        |
 | `pr-title.yaml`      | pull request             | `pr-title / pr-title` job が、PR タイトルと squash merge で付く ` (#<番号>)` を足したタイトルを commitlint で検査する。squash merge の commit title は PR タイトルになるので、直すときは merge の画面ではなく PR タイトルを直す |
-| `claude.yaml`        | issue・PR での `@claude` | OWNER か MEMBER のメンションに Claude Code が応答する。PR の head を checkout して動き sandbox ではないので、外部の人の PR ではコードを確かめてから呼ぶ                                                                         |
+| `claude.yaml`        | issue・PR での `@claude` | OWNER か MEMBER のメンションに Claude Code が応答する。fork の PR では動かない。ほかの人が書いた本文やコメントの指示に従うおそれがあるので、内容を確かめてから呼ぶ                                                              |
 | `claude-sweep.yaml`  | 毎週月曜                 | 前回成功した回以降の差分を Claude Code がレビューし、指摘を `claude-sweep` label の issue に起票する。初回と、差分が無い回はレビューしない                                                                                      |
 | `ollama-models.yaml` | 毎日 0 時 (Asia/Tokyo)   | モデルの digest を計算する (「[依存関係の更新](#依存関係の更新)」)                                                                                                                                                              |
 
