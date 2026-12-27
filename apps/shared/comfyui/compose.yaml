@@ -6,7 +6,7 @@ services:
       context: .
       args:
         # ホストで動かすとき (apps/shared/comfyui/serve.sh) もこの版を入れる
-        COMFYUI_VERSION: v0.46.0
+        COMFYUI_VERSION: v0.49.0
     deploy:
       resources:
         reservations:
@@ -30,7 +30,7 @@ services:
   # models.txt のモデルを取得する。起動ごとに再実行され、失敗したファイルがあると非 0 で終了する。
   # ComfyUI はこの完了を待たず、置かれたモデルから使える
   comfyui-init:
-    image: curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
     # イメージの既定のユーザー (curl_user) では、Docker が root で作るデータの置き場に書けない
     user: "0:0"
     entrypoint: [

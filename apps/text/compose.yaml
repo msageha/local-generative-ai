@@ -15,7 +15,7 @@ services:
     profiles: [aider]
 
   ollama:
-    image: ollama/ollama:0.40.17@sha256:ccc42bcd3d5fcf7ab0d532b300382154e1a4da56fc666bdb313b78ebdd912754
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
     volumes:
       - ../../data/text/ollama:/root/.ollama
     environment:
@@ -34,7 +34,7 @@ services:
   # models.txt のモデルを pull してエイリアスを付ける。起動ごとに再実行され、
   # 失敗したモデルがあると非 0 で終了する。Web UI はこの完了を待たない
   ollama-init:
-    image: ollama/ollama:0.40.17@sha256:ccc42bcd3d5fcf7ab0d532b300382154e1a4da56fc666bdb313b78ebdd912754 # ollama と同じバージョンにする
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d # ollama と同じバージョンにする
     depends_on:
       ollama:
         condition: service_healthy
@@ -54,7 +54,7 @@ services:
   open-webui:
     # Open WebUI が ghcr.io から Docker Hub へ複製している同じイメージ。Renovate は ghcr.io の公開日時を取れず、
     # 公開から 7 日経ったかを判定できない版は取り込まないので、Docker Hub から取る
-    image: openwebui/open-webui:0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f
+    image: openwebui/open-webui:0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
     depends_on:
       ollama:
         condition: service_healthy
