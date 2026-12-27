@@ -210,7 +210,11 @@ lint・整形・CI・依存関係の更新の設定は、ルートの `.pre-comm
 
 ## ライセンス
 
-このリポジトリのコードと設定は [Apache License 2.0](LICENSE) です。取得して動かすモデルには、それぞれのライセンスが適用されます ([docs/models.md](docs/models.md))。
+Copyright (C) 2026 Mizuki Sango (msageha)
+
+このリポジトリのコードと設定は [AGPL-3.0-only](LICENSE) で公開しています。配布するときや、改変版をネットワーク越しに使わせるときは、著作権表示を残し、その相手にソースコードを同じライセンスで提供する必要があります。
+
+取得して動かすモデルには、それぞれのライセンスが適用されます ([docs/models.md](docs/models.md))。
 
 ## タスク一覧
 
