@@ -4,31 +4,31 @@
 
 `mise install` が [prek](https://github.com/j178/prek) で git の hook を設定し、commit のたびに `.pre-commit-config.yaml` の検査を走らせます。main を checkout したままの commit は hook が止めるので、作業はブランチで行います。
 
-| 対象                       | 検査                                                                                                                                                             |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| すべてのファイル           | 行末の空白・末尾の改行・改行コードの混在・conflict marker・新しく追加する大きなファイル・macOS / Windows で checkout できない名前・symlink・shebang              |
-| JSON・YAML・TOML・Markdown | 構文 (Markdown を除く。`mise.lock` を含む) と、dprint による整形 (`.config/dprint.json`)                                                                         |
-| シェルスクリプト           | shellcheck                                                                                                                                                       |
-| GitHub Actions の workflow | [jactionlint](https://jactionlint.jdx.dev/) (`.github/jactionlint.yaml`。warning も失敗にし、`run:` も shellcheck で検査する)・[zizmor](https://docs.zizmor.sh/) |
-| compose ファイル           | `docker compose config` (GPU と Apple Silicon の構成もそれぞれ重ねて検査する)                                                                                    |
-| Ollama の版                | `apps/text/compose.yaml` のイメージと `mise.toml` のホスト用の版が一致するか                                                                                     |
-| 綴り                       | typos (`typos.toml`。米国英語に揃える)                                                                                                                           |
-| README のタスク一覧        | `mise.toml` か `README.md` を変えたときに `mise run docs` で再生成する                                                                                           |
-| staged の差分              | gitleaks による secret の検出                                                                                                                                    |
-| commit message             | commitlint (`.config/commitlint.config.mjs`) による [Conventional Commits](https://www.conventionalcommits.org/) の検査                                          |
+| 対象                       | 検査                                                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| すべてのファイル           | 行末の空白・末尾の改行・改行コードの混在・conflict marker・新しく追加する大きなファイル・macOS / Windows で checkout できない名前・symlink・shebang  |
+| JSON・YAML・TOML・Markdown | 構文 (Markdown を除く。`mise.lock` を含む) と、dprint による整形 (`.config/dprint.json`)                                                             |
+| シェルスクリプト           | shellcheck                                                                                                                                           |
+| GitHub Actions の workflow | [arbitre](https://arbitre.jdx.dev/) (`.github/arbitre.yaml`。warning も失敗にし、`run:` も shellcheck で検査する)・[zizmor](https://docs.zizmor.sh/) |
+| compose ファイル           | `docker compose config` (GPU と Apple Silicon の構成もそれぞれ重ねて検査する)                                                                        |
+| Ollama の版                | `apps/text/compose.yaml` のイメージと `mise.toml` のホスト用の版が一致するか                                                                         |
+| 綴り                       | typos (`typos.toml`。米国英語に揃える)                                                                                                               |
+| README のタスク一覧        | `mise.toml` か `README.md` を変えたときに `mise run docs` で再生成する                                                                               |
+| staged の差分              | gitleaks による secret の検出                                                                                                                        |
+| commit message             | commitlint (`.config/commitlint.config.mjs`) による [Conventional Commits](https://www.conventionalcommits.org/) の検査                              |
 
 compose ファイルの検査には、`compose.apple.yaml` (`apps/text/`・`apps/image/`) の `!reset` タグに対応した Docker Compose が要ります。
 
 全ファイルを検査するには `mise run pre-commit` を実行します。commit message の検査と、main への commit を止める hook は含まれません。整形とタスク一覧の再生成は、ファイルを書き換えることがあります。
 
-jactionlint と zizmor は、commit を GitHub API に依存させないよう hook では offline で動き、impostor commit などの online の検査は CI だけで行います。手元で CI と同じ範囲を検査するには、`gh` で認証した状態で次を実行します。
+arbitre と zizmor は、commit を GitHub API に依存させないよう hook では offline で動き、impostor commit などの online の検査は CI だけで行います。手元で CI と同じ範囲を検査するには、`gh` で認証した状態で次を実行します。
 
 ```sh
 ZIZMOR_GITHUB_TOKEN="$(gh auth token)" mise exec -- zizmor --persona auditor --strict-collection .
-GITHUB_TOKEN="$(gh auth token)" mise exec -- jactionlint --strict-exit --online=strict
+GITHUB_TOKEN="$(gh auth token)" mise exec -- arbitre --strict-exit --online=strict
 ```
 
-`.github/jactionlint.yaml` は、workflow が使ってよい action (`forbidden-uses`)・secret (`config-secrets`)・ruleset の required checks (`required-checks`) を列挙しており、食い違う workflow を失敗にします。action・secret・required checks を変えたら、ここも揃えます。
+`.github/arbitre.yaml` は、workflow が使ってよい action (`forbidden-uses`)・secret (`config-secrets`)・ruleset の required checks (`required-checks`) を列挙しており、食い違う workflow を失敗にします。action・secret・required checks を変えたら、ここも揃えます。
 
 ## CI と GitHub Actions
 
@@ -121,4 +121,4 @@ ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1
 | 雛形           | issue・PR の雛形と `SECURITY.md` はアカウントの既定 ([msageha/.github](https://github.com/msageha/.github)) を使う                                                                                              |
 | Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・msageha/.github の reusable workflow (`msageha/.github/.github/workflows/reusable-*@*`) だけ。action は SHA pin が必須 |
 
-CI の job の `name` は required checks の名前になります (reusable workflow を呼ぶ job は `<呼び出し側の job の name> / <本体の job の name>`)。job の名前を変えたら、ruleset と `.github/jactionlint.yaml` の `required-checks` も揃えます。
+CI の job の `name` は required checks の名前になります (reusable workflow を呼ぶ job は `<呼び出し側の job の name> / <本体の job の name>`)。job の名前を変えたら、ruleset と `.github/arbitre.yaml` の `required-checks` も揃えます。
