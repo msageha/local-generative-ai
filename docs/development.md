@@ -36,7 +36,7 @@ gitleaks・PR タイトルの検査・`@claude` への応答・Claude の週次�
 
 | workflow             | 動く契機                 | 内容                                                                                                                                                                                                                            |
 | -------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yaml`            | pull request             | `prek` job が全ファイルに上の検査 (commit message の検査を除く) と online の検査をかけ、`gitleaks / gitleaks` job が commit の履歴全体から secret を探す                                                                        |
+| `ci.yaml`            | pull request             | `prek` job が全ファイルに上の検査 (commit message の検査を除く) を、`actions-lint` job が workflow に online の検査をかけ、`gitleaks / gitleaks` job が commit の履歴全体から secret を探す                                     |
 | `pr-title.yaml`      | pull request             | `pr-title / pr-title` job が、PR タイトルと squash merge で付く ` (#<番号>)` を足したタイトルを commitlint で検査する。squash merge の commit title は PR タイトルになるので、直すときは merge の画面ではなく PR タイトルを直す |
 | `claude.yaml`        | issue・PR での `@claude` | OWNER か MEMBER のメンションに Claude Code が応答する。fork の PR では動かない。ほかの人が書いた本文やコメントの指示に従うおそれがあるので、内容を確かめてから呼ぶ                                                              |
 | `claude-sweep.yaml`  | 毎週月曜                 | 前回成功した回以降の差分を Claude Code がレビューし、指摘を `claude-sweep` label の issue に起票する。初回と、差分が無い回はレビューしない                                                                                      |
@@ -116,7 +116,7 @@ ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1
 | 設定           | 内容                                                                                                                                                                                                            |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | merge 方式     | squash のみ。commit title は PR タイトル。merge 後にブランチを削除する                                                                                                                                          |
-| ruleset (main) | PR 必須・squash のみ・force push と削除の禁止・linear history。required checks は `prek`・`gitleaks / gitleaks`・`pr-title / pr-title`                                                                          |
+| ruleset (main) | PR 必須・squash のみ・force push と削除の禁止・linear history。required checks は `prek`・`actions-lint / zizmor`・`actions-lint / arbitre`・`gitleaks / gitleaks`・`pr-title / pr-title`                       |
 | secret         | secret scanning・push protection を有効にし、脆弱性は private vulnerability reporting で受け付ける                                                                                                              |
 | 雛形           | issue・PR の雛形と `SECURITY.md` はアカウントの既定 ([msageha/.github](https://github.com/msageha/.github)) を使う                                                                                              |
 | Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・msageha/.github の reusable workflow (`msageha/.github/.github/workflows/reusable-*@*`) だけ。action は SHA pin が必須 |

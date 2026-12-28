@@ -217,7 +217,7 @@ long_about "aider でコードを編集する。aider は git と連携するが
 run = "dir=$(CDPATH='' cd -- \"${MOUNT_DIR:-.}\" && pwd) && MOUNT_DIR=$dir exec apps/text/compose-running.sh run --rm --no-deps --user \"$(id -u):$(id -g)\" ${MODEL:+-e AIDER_MODEL=ollama_chat/$MODEL} aider --no-auto-commits --no-dirty-commits"
 
 [tasks.pre-commit]
-description = "全ファイルに pre-commit の hook を実行する (CI の prek job のうち online の検査を除く部分)"
+description = "全ファイルに pre-commit の hook を実行する (CI の prek job と同じ検査)"
 # no-commit-to-branch は検証ではないので、main を checkout したままでも検証できるよう外す。
 # SKIP= の環境変数ではなく option で外すのは、Windows の cmd で動かないため
 run = "prek run --all-files --skip no-commit-to-branch"
