@@ -113,12 +113,12 @@ ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1
 
 リポジトリには次を設定しています。ファイルからは読めないので、変えるときはこの節も直します。
 
-| 設定           | 内容                                                                                                                                                                                                            |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| merge 方式     | squash のみ。commit title は PR タイトル。merge 後にブランチを削除する                                                                                                                                          |
-| ruleset (main) | PR 必須・squash のみ・force push と削除の禁止・linear history。required checks は `prek`・`actions-lint / zizmor`・`actions-lint / arbitre`・`gitleaks / gitleaks`・`pr-title / pr-title`                       |
-| secret         | secret scanning・push protection を有効にし、脆弱性は private vulnerability reporting で受け付ける                                                                                                              |
-| 雛形           | issue・PR の雛形と `SECURITY.md` はアカウントの既定 ([msageha/.github](https://github.com/msageha/.github)) を使う                                                                                              |
-| Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・msageha/.github の reusable workflow (`msageha/.github/.github/workflows/reusable-*@*`) だけ。action は SHA pin が必須 |
+| 設定           | 内容                                                                                                                                                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| merge 方式     | squash のみ。commit title は PR タイトル。merge 後にブランチを削除する                                                                                                                                                                                    |
+| ruleset (main) | PR 必須・squash のみ・force push と削除の禁止・linear history。required checks は `prek`・`actions-lint / zizmor`・`actions-lint / arbitre`・`gitleaks / gitleaks`・`pr-title / pr-title`。リポジトリの管理者は、PR の merge に限って条件を bypass できる |
+| secret         | secret scanning・push protection を有効にし、脆弱性は private vulnerability reporting で受け付ける                                                                                                                                                        |
+| 雛形           | issue・PR の雛形と `SECURITY.md` はアカウントの既定 ([msageha/.github](https://github.com/msageha/.github)) を使う                                                                                                                                        |
+| Actions の許可 | GitHub 公式・verified creator と `jdx/mise-action@*`・`anthropics/claude-code-action@*`・msageha/.github の reusable workflow (`msageha/.github/.github/workflows/reusable-*@*`) だけ。action は SHA pin が必須                                           |
 
 CI の job の `name` は required checks の名前になります (reusable workflow を呼ぶ job は `<呼び出し側の job の name> / <本体の job の name>`)。job の名前を変えたら、ruleset と `.github/arbitre.yaml` の `required-checks` も揃えます。
