@@ -265,7 +265,7 @@ Open WebUI の画像生成を image アプリの ComfyUI につなぐ。
 
 - **Usage:** `pre-commit`
 
-全ファイルに pre-commit の hook を実行する (CI の prek job のうち online の検査を除く部分)
+全ファイルに pre-commit の hook を実行する (CI の prek job と同じ検査)
 
 ## `pull`
 
