@@ -67,15 +67,15 @@ Renovate の設定は `.github/renovate.json` で、[msageha/.github の preset]
 | 更新の種類                                                             | PR                   | merge                                     |
 | ---------------------------------------------------------------------- | -------------------- | ----------------------------------------- |
 | major 以外の版の更新 (minor・patch) と、イメージ・モデルの pin・digest | 1 つの PR にまとめる | CI が通れば自動                           |
-| それ以外 (workflow の action・dprint の plugin 等) の pin・digest      | 別の 1 つの PR       | 手で確認して merge する                   |
-| ComfyUI のイメージの Python の minor                                   | 作らない             | [手で上げる](#comfyui-と画像動画のモデル) |
-| major                                                                  | 個別の PR            | 手で確認して merge する                   |
+| workflow の action の pin・digest                                      | 別の 1 つの PR       | 手で確認して merge する                   |
+| ComfyUI のイメージの Python の minor・major                            | 作らない             | [手で上げる](#comfyui-と画像動画のモデル) |
+| ほかの major                                                           | 個別の PR            | 手で確認して merge する                   |
 
-自動の merge は、Renovate 自身が全 status check の成功を確かめてから次の実行で行います (GitHub の auto-merge は使わない)。
+自動の merge は、Renovate 自身が全 status check の成功を確かめてから次の実行で行います (GitHub の auto-merge は使わない)。更新の状況と検出した依存は、[Mend の管理画面](https://developer.mend.io/github/msageha/local-generative-ai)で見られます。
 
-Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。[msageha/.github](https://github.com/msageha/.github) の preset と reusable workflow は同じ管理者が保守しているので待ちません。公開日時を取得できない更新は PR にしないので、取り込むなら手で書き換えます。更新の状況と検出した依存は、[Mend の管理画面](https://developer.mend.io/github/msageha)で見られます。ghcr.io などの公開日時を返さない registry のイメージは更新が止まるので、イメージは Docker Hub から取ります。この判定は PR を作る前に行い、PR に `renovate/stability-days` の status check は付けません (digest の更新でこの check が pending のまま残る不具合 [renovatebot/renovate#45236](https://github.com/renovatebot/renovate/issues/45236) があるため)。
+Renovate は、公開から 7 日経っていない版を待ってから取り込みます (`minimumReleaseAge`)。[msageha/.github](https://github.com/msageha/.github) の preset と reusable workflow は同じ管理者が保守しているので待ちません。公開日時を取得できない更新は PR にしないので、取り込むなら手で書き換えます。ghcr.io などの公開日時を返さない registry のイメージは更新が止まるので、イメージは Docker Hub から取ります。この判定は PR を作る前に行い、PR に `renovate/stability-days` の status check は付けません (digest の更新でこの check が pending のまま残る不具合 [renovatebot/renovate#45236](https://github.com/renovatebot/renovate/issues/45236) があるため)。
 
-action の digest には、7 日を待つ仕組みが働きません。Renovate は tag の日時 (lightweight tag では commit の日時) で判定するので、既存の tag が古い日時の commit へ付け替えられると、待たずに PR を作ります。
+action の digest では、7 日の猶予が効かないことがあります。Renovate は tag の日時 (lightweight tag では commit の日時) で判定するので、既存の tag が古い日時の commit へ付け替えられると、待たずに PR を作ります。
 
 手元で版を選ぶときは、`mise.toml` の `minimum_release_age` が mise に同じ 7 日を守らせます。
 
@@ -103,7 +103,11 @@ Ollama は次の 2 か所で固定しており、同じ版にそろえます。�
 
 ### ComfyUI と画像・動画のモデル
 
-ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1 か所で固定し、NVIDIA の構成のイメージ (`apps/shared/comfyui/Dockerfile`) と Apple Silicon の構成のホストへの導入 (`apps/shared/comfyui/serve.sh`) の両方がこの値を使います。Python の minor も、イメージのベースイメージで決め、`serve.sh` が同じ minor で venv を作ります。minor が上がると依存や custom node が動かないことがあり、CI はイメージを build しないので、Renovate が上げる版は patch だけにしています。minor は、[ComfyUI の README](https://github.com/Comfy-Org/ComfyUI#readme) が勧める範囲を確かめて手で上げます。ComfyUI の Python の依存 (PyTorch を含む) は固定しておらず、新しく入れるときに、公開から 7 日経った版のうち最新のものが入ります。ホストの venv に入っている依存は、ComfyUI の要件を満たす間はそのまま使います。
+ComfyUI の版は `apps/shared/comfyui/compose.yaml` の `COMFYUI_VERSION` の 1 か所で固定し、NVIDIA の構成のイメージ (`apps/shared/comfyui/Dockerfile`) と Apple Silicon の構成のホストへの導入 (`apps/shared/comfyui/serve.sh`) の両方がこの値を使います。
+
+Python の版は `apps/shared/comfyui/Dockerfile` の `FROM` で固定し、`serve.sh` はそこから minor を読んで、同じ minor の venv を作ります。minor が上がると依存や custom node が動かないことがあり、CI はイメージを build しないので確かめられません。そのため Renovate には patch だけを更新させ、minor は [ComfyUI の README](https://github.com/Comfy-Org/ComfyUI#readme) が勧める範囲を確かめて手で上げます。`FROM` の tag と digest は一緒に書き換えます。digest が古いままだと、イメージは前の版の Python のままで、ホストの venv だけが上がります。
+
+ComfyUI の Python の依存 (PyTorch を含む) は固定しておらず、新しく入れるときに、公開から 7 日経った版のうち最新のものが入ります。ホストの venv に入っている依存は、ComfyUI の要件を満たす間はそのまま使います。
 
 `apps/image/models.txt`・`apps/video/models.txt` の commit と sha256 は Renovate では更新されません。モデルを更新するときは、「[画像・動画のモデルを追加する](models.md#画像動画のモデルを追加する)」の手順で行を書き換えます。
 

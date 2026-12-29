@@ -31,27 +31,14 @@
       "groupSlug": "all-minor-patch"
     },
     {
-      "description": "ComfyUI のイメージの Python は、minor が上がると依存や custom node が動かないことがあり、CI はイメージを build しないので、patch だけを更新する。minor は ComfyUI の README が勧める範囲を確かめて手で上げる",
-      "matchDatasources": [
-        "docker"
+      "description": "ComfyUI のイメージの Python は、今の版と同じ minor の中だけで更新する。minor が上がると依存や custom node が動かないことがあり、CI はイメージを build しないので確かめられない。minor は ComfyUI の README が勧める範囲を確かめて手で上げる",
+      "matchFileNames": [
+        "apps/shared/comfyui/Dockerfile"
       ],
       "matchPackageNames": [
         "python"
       ],
-      "separateMinorPatch": true
-    },
-    {
-      "description": "上の rule で patch と分けた minor の更新は PR にしない",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "python"
-      ],
-      "matchUpdateTypes": [
-        "minor"
-      ],
-      "enabled": false
+      "allowedVersions": "/^{{major}}\\.{{minor}}\\./"
     }
   ],
   "customManagers": [

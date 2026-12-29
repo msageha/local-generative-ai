@@ -47,7 +47,7 @@ fi
 # Python の minor は、コンテナで動かすときのイメージと揃える
 python_version=$(sed -nE 's/^FROM python:([0-9]+\.[0-9]+).*/\1/p' apps/shared/comfyui/Dockerfile)
 if [[ -z $python_version ]]; then
-  echo "ERROR: cannot read the Python version from the FROM line of apps/shared/comfyui/Dockerfile" >&2
+  echo "cannot read the Python version from the FROM line of apps/shared/comfyui/Dockerfile" >&2
   exit 1
 fi
 if [[ ! -x $root/venv/bin/python$python_version ]]; then
