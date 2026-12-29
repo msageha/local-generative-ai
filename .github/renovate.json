@@ -15,7 +15,11 @@
       }
     },
     {
-      "description": "このリポジトリの pin・digest の更新 (compose のイメージ・apps/text/models.txt のモデル) も、minor / patch の集約 PR に入れて CI が通れば自動 merge する (preset は pin・digest を人手でレビューする PR に分ける)",
+      "description": "Docker イメージと apps/text/models.txt のモデルの pin・digest の更新も、minor / patch の集約 PR に入れて CI が通れば自動 merge する (preset は pin・digest を人手でレビューする PR に分ける)",
+      "matchDatasources": [
+        "docker",
+        "custom.ollama-digests"
+      ],
       "matchUpdateTypes": [
         "pin",
         "digest",
@@ -27,18 +31,14 @@
       "groupSlug": "all-minor-patch"
     },
     {
-      "description": "workflow の action の pin・digest の更新は、tag の付け替え (乗っ取られた action の公開でよく起きる) でも起き、公開日時で猶予を判定できないので、preset どおり人手でレビューする PR に入れ、自動で merge しない",
-      "matchManagers": [
-        "github-actions"
+      "description": "ComfyUI のイメージの Python は、今の版と同じ minor の中だけで更新する。minor が上がると依存や custom node が動かないことがあり、CI はイメージを build しないので確かめられない。minor は ComfyUI の README が勧める範囲を確かめて手で上げる",
+      "matchFileNames": [
+        "apps/shared/comfyui/Dockerfile"
       ],
-      "matchUpdateTypes": [
-        "pin",
-        "digest",
-        "pinDigest"
+      "matchPackageNames": [
+        "python"
       ],
-      "automerge": false,
-      "groupName": "non-major dependencies to review",
-      "groupSlug": "non-major-review"
+      "allowedVersions": "/^{{major}}\\.{{minor}}\\./"
     }
   ],
   "customManagers": [
