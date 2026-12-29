@@ -44,8 +44,14 @@ if [[ $(cat "$install_dir/.version" 2>/dev/null) != "$version" ]]; then
   mv "$staging" "$install_dir"
   trap - EXIT
 fi
-if [[ ! -x $root/venv/bin/python ]]; then
-  uv venv --python 3.13 "$root/venv"
+# Python の minor は、コンテナで動かすときのイメージと揃える
+python_version=$(sed -nE 's/^FROM python:([0-9]+\.[0-9]+).*/\1/p' apps/shared/comfyui/Dockerfile)
+if [[ -z $python_version ]]; then
+  echo "ERROR: cannot read the Python version from the FROM line of apps/shared/comfyui/Dockerfile" >&2
+  exit 1
+fi
+if [[ ! -x $root/venv/bin/python$python_version ]]; then
+  uv venv --clear --python "$python_version" "$root/venv"
 fi
 # 依存が揃っていれば何も入れずに終わる。PyPI の macOS 向けの torch は Metal (MPS) を使える。
 # Renovate の更新と同じく、公開から 7 日経った版だけを入れる
